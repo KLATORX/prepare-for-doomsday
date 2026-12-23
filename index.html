@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>PrepareForDoomsday</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16233f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PrepareForDoomsday"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
+<style id="sperrstil">body{margin:0;background:#16233f;color:#fff;font:17px/1.5 -apple-system,"Segoe UI",sans-serif}#sperre{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 56px) 20px 40px}#sperre img{width:84px;border-radius:18px;display:block;margin-bottom:22px}#sperre h1{font-size:28px;line-height:1.15;margin:0 0 10px}#sperre label{display:block;margin:22px 0 6px}#sperre input,#sperre button{box-sizing:border-box;width:100%;height:50px;border-radius:8px;border:2px solid #fff;font:inherit;padding:0 14px}#sperre input{background:#0d162c;color:#fff;letter-spacing:.04em;text-transform:uppercase}#sperre button{margin-top:12px;background:#ffd23f;border-color:#ffd23f;color:#14203a;font-weight:600}#sperre :focus-visible{outline:3px solid #ffd23f;outline-offset:3px}#fehler{color:#ffd23f;min-height:1.5em;margin:10px 0 0}</style></head>
+<body><main id="sperre" hidden><img src="icons/icon-192.png" alt=""><h1>Hier fehlt noch der Schlüssel</h1><p>Scanne den QR-Code auf deiner Karte. Oder tippe den Schlüssel ein, der darunter steht.</p>
+<form id="auf"><label for="ein">Schlüssel</label><input id="ein" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Öffnen</button><p id="fehler" role="alert"></p></form></main>
+<script>
+(()=>{const $=i=>document.getElementById(i),roh=t=>new TextEncoder().encode(t);
+// Der Schlüssel steht hinter dem #, dieser Teil wird nie an den Server geschickt
+const sauber=s=>s.toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1").replace(/[^0-9A-Z]/g,"");
+const ausUrl=()=>{const m=/[#&]k=([^&]+)/.exec(location.hash);return m?sauber(decodeURIComponent(m[1])):""};
+const iPhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function schluessel(s){const h=await crypto.subtle.importKey("raw",roh(s),"HKDF",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:roh("PrepareForDoomsday"),info:roh("inhalt")},h,{name:"AES-GCM",length:256},false,["decrypt"])}
+async function oeffne(k,url){const r=await fetch(url);if(!r.ok)throw new Error("netz");const b=new Uint8Array(await r.arrayBuffer());try{return await crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},k,b.subarray(12))}catch{throw new Error("schluessel")}}
+async function start(s){const k=await schluessel(s),d=JSON.parse(new TextDecoder().decode(await oeffne(k,"inhalt.bin")));
+ try{localStorage.setItem("mr-schluessel",s)}catch{}
+ const offen={};window.TRESOR={datei:p=>d.dateien[p][0],alle:Object.entries(d.dateien).filter(([p])=>p.startsWith("bilder/")).map(([,x])=>x[0]),hol:p=>offen[p]||(offen[p]=oeffne(k,d.dateien[p][0]).then(b=>URL.createObjectURL(new Blob([b],{type:d.dateien[p][1]}))).catch(e=>{delete offen[p];throw e})),
+ // Auf dem iPhone teilt sich der Home-Bildschirm keinen Speicher mit Safari: Schlüssel im Link mitführen
+ anhang:iPhone&&!navigator.standalone?"&k="+s:""};
+ if(!iPhone){const m=document.createElement("link");m.rel="manifest";m.href="manifest.webmanifest";document.head.append(m)}
+ $("sperrstil").remove();const st=document.createElement("style");st.textContent=d.css;document.head.append(st);
+ const h=location.hash.replace(/&?k=[^&]*/,"");history.replaceState(null,"",(h.length>1?h:"#/figuren")+TRESOR.anhang);
+ document.body.innerHTML=d.html;for(const t of d.js){const x=document.createElement("script");x.textContent=t;document.body.append(x)}}
+const sperre=t=>{$("sperre").hidden=false;$("fehler").textContent=t||""};
+const melde=e=>sperre(e.message==="netz"||e instanceof TypeError?"Der Inhalt konnte nicht geladen werden. Prüfe die Internetverbindung.":"Dieser Schlüssel passt nicht. Prüfe ihn bitte noch einmal.");
+$("auf").onsubmit=e=>{e.preventDefault();const s=sauber($("ein").value);if(!s){sperre("Bitte gib den Schlüssel ein.");return}$("fehler").textContent="Wird geöffnet …";start(s).catch(melde)};
+addEventListener("hashchange",()=>{if(!window.TRESOR){const s=ausUrl();if(s)start(s).catch(melde)}});
+if(!window.isSecureContext||!crypto.subtle){sperre("Diese Seite braucht eine sichere Verbindung (https).");return}
+let alt="";try{alt=localStorage.getItem("mr-schluessel")||""}catch{}const u=ausUrl();
+(async()=>{if(u)try{return await start(u)}catch(e){if(!alt||alt===u)return melde(e)}if(alt)try{return await start(alt)}catch(e){return melde(e)}sperre()})()})();
+</script></body></html>

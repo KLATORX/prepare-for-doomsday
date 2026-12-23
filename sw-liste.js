@@ -1,0 +1,1 @@
+self.SW_STAND="e1b42da85c";self.SW_DATEIEN=["./", "index.html", "inhalt.bin", "manifest.webmanifest", "version.js", "handbuch.pdf", "fonts/OFL.txt", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
