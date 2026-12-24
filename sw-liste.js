@@ -1,1 +1,1 @@
-self.SW_STAND="38a748f806";self.SW_DATEIEN=["./", "index.html", "inhalt.bin", "manifest.webmanifest", "version.js", "handbuch.pdf", "fonts/OFL.txt", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+self.SW_STAND="561c6796c2";self.SW_DATEIEN=["./", "index.html", "inhalt.bin", "manifest.webmanifest", "version.js", "handbuch.pdf", "fonts/OFL.txt", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
